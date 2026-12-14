@@ -1,0 +1,40 @@
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Qualité du code
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Récupération du code
+        uses: actions/checkout@v7
+
+      - name: Installation de PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+
+      - name: Installation des dépendances
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Validation de Composer
+        run: composer validate --strict
+
+      - name: Vérification du style
+        run: composer cs
+
+      - name: Analyse du code
+        run: composer stan
+
+      - name: Vérification Symfony
+        run: composer lint
